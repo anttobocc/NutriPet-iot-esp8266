@@ -1,4 +1,4 @@
-# Comedero Automático Inteligente (IoT)
+# Nutripet (IoT)
 
 Proyecto académico basado en ESP8266 que integra hardware + firmware + interfaz web embebida.
 
