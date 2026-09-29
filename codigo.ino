@@ -200,152 +200,239 @@ void dispenseDeci(uint8_t angle,uint16_t deci){
 }
 
 /* ============== UI HTML/CSS/JS =========== */
-String htmlPage(){
-  String s = R"HTML(<!DOCTYPE html><html><head>
+/* En PROGMEM para no ocupar RAM (la pagina pesa varios KB).
+   Va dentro de una funcion para que el preprocesador de Arduino no confunda el JS con C++. */
+PGM_P indexHtml(){
+  static const char html[] PROGMEM = R"HTML(<!DOCTYPE html><html><head>
 <meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
-<title>Comedero</title>
+<title>NutriPet</title>
 <style>
+:root{--bg:#fdf2f3;--card:#fffafa;--ink:#2b2130;--mut:#6f6571;--line:#eadfe2;--pk:#e25a7e;--pk2:#ef7896;--pkS:#fde4ea;--sh:0 6px 24px rgba(214,96,128,.10)}
 *{box-sizing:border-box}
-body{background:#0b1220;color:#e5e7eb;font-family:system-ui,Arial,Helvetica,sans-serif;margin:0}
-.wrap{max-width:720px;margin:18px auto;padding:12px}
-.badge{display:inline-flex;align-items:center;gap:8px;background:#0f2238;border:1px solid #1f2f4a;padding:8px 12px;border-radius:12px;margin:6px 6px 0 0;white-space:nowrap}
-.card{background:#0f192b;border:1px solid #192640;border-radius:14px;padding:14px;margin:14px 0}
-h2{margin:6px 0 10px 0}
-.row{display:flex;gap:12px;flex-wrap:wrap}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,'Segoe UI',system-ui,Arial,sans-serif;
+ background-image:radial-gradient(circle at 8% 12%,#fbdde3 0,transparent 28%),radial-gradient(circle at 95% 55%,#fbe1e6 0,transparent 25%),radial-gradient(circle at 5% 85%,#fbdfe5 0,transparent 25%);background-attachment:fixed}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin:0 0 16px;box-shadow:var(--sh);position:relative;overflow:hidden}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.f{fill:currentColor;stroke:none}
+h2,h3{margin:0}
+/* ---- header ---- */
+.hd{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:62px;height:62px;border-radius:18px;background:var(--pkS);color:var(--pk);display:grid;place-items:center;flex:none}
+.logo svg{width:34px;height:34px}
+.brand h2{font-size:26px;font-weight:800}
+.sub{color:var(--mut);font-size:14px;margin-top:2px}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.badge{display:inline-flex;align-items:center;gap:8px;background:#fdecef;color:var(--ink);padding:8px 14px;border-radius:12px;font-size:15px;white-space:nowrap}
+.badge svg{color:var(--pk)}
+.art{position:relative;width:170px;height:130px;font-size:0}
+.art span{position:absolute;line-height:1}
+.art .dog{font-size:92px;right:34px;top:-4px}
+.art .cat{font-size:58px;right:-4px;top:58px}
+.art .bowl{font-size:48px;left:6px;top:76px}
+.art .hrt{font-size:24px;left:26px;top:22px}
+.ctl{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ctl .btn{flex:1 1 260px}
+/* ---- switch ---- */
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;color:var(--ink);margin:0}
+.switch input{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:30px;background:#e7e0e2;position:relative;cursor:pointer;margin:0;padding:0;border:0;transition:.2s}
+.switch input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.switch input:checked{background:var(--pk)}
+.switch input:checked::after{left:25px}
+/* ---- botones ---- */
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:54px;border-radius:16px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;border:1.5px solid transparent}
+.btn svg{width:24px;height:24px}
+.btn.primary{background:linear-gradient(180deg,var(--pk2),var(--pk));color:#fff;box-shadow:0 6px 16px rgba(226,90,126,.30)}
+.btn.ghost{background:#fff;color:var(--pk);border-color:#f2b3c3}
+.btn:active{transform:translateY(1px)}
+/* ---- estado ---- */
+.ttl{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ttl h3{font-size:20px;font-weight:800;flex:1}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--pkS);color:var(--pk);display:grid;place-items:center;flex:none}
+.ok{display:inline-flex;align-items:center;gap:8px;background:#eaf6e4;color:#3f8a32;font-size:13px;padding:6px 12px;border-radius:20px;white-space:nowrap}
+.ok::before{content:'';width:9px;height:9px;border-radius:50%;background:#46a53a}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;min-height:78px}
+.tile .em{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center;font-size:24px;flex:none}
+.tile .lb{font-size:14px;color:var(--mut)}
+.tile b{font-size:17px;font-weight:800}
+.tile .rac{white-space:pre-line;line-height:1.45}
+.t1{background:#fdf1e6}.t2{background:#fdecef}.t3{background:#eef5ea}.t4{background:#fdf5e3}
+.t5{background:#edf2fb}.t6{background:#edf5ec}.t7{background:#fdecef}.t8{background:#fdeef0}
+/* ---- secciones ---- */
+.sec{display:flex;gap:16px;align-items:flex-start;margin-bottom:12px}
+.num{width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,var(--pk2),var(--pk));color:#fff;display:grid;place-items:center;font-size:20px;font-weight:800;flex:none}
+.sec h3{font-size:21px;font-weight:800}
+.sec .sub{margin-top:2px}
+.sec .txt{flex:1}
+.deco{font-size:44px;line-height:1;flex:none;color:var(--pk)}
+.deco svg{width:48px;height:48px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
 .row>div{flex:1 1 240px;min-width:180px}
-label{display:block;font-size:13px;color:#9fb1ca;margin:4px 0 6px}
-input,select,button{width:100%;padding:12px;border-radius:10px;border:1px solid #23344f;background:#0c1424;color:#e5e7eb;font-size:16px}
-input,select{height:48px}
-input[type=number]{text-align:center}
-button.primary{background:#3b82f6;border-color:#4b9bff;color:white}
-.small{color:#9fb1ca;font-size:13px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:520px){.grid2{grid-template-columns:1fr}}
-.gridH{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.slot{background:#0d1628;border:1px solid #1e2c45;border-radius:12px;padding:10px}
-.hrTitle{font-size:13px;color:#9fb1ca;margin:2px 0 8px}
-.hhmm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.hhmm input{width:100%}
-.headerRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.switch{display:inline-flex;align-items:center;gap:8px}
-.switch input{width:auto;height:auto}
+label{display:block;font-size:14px;color:var(--mut);margin:8px 0 6px}
+input,select{width:100%;height:52px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:17px;outline:none}
+input:focus,select:focus{border-color:var(--pk2);box-shadow:0 0 0 3px var(--pkS)}
+select{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:pointer;
+ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%232b2130' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.ig{display:flex;border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.ig:focus-within{border-color:var(--pk2);box-shadow:0 0 0 3px var(--pkS)}
+.ig input{border:0;border-radius:0;box-shadow:none!important;min-width:0;flex:1}
+.ig span{display:grid;place-items:center;padding:0 16px;background:#f7f3f4;color:var(--mut);border-left:1.5px solid var(--line);font-size:17px}
+.ig input[readonly]{background:#fff}
+.center input{text-align:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.slots{display:grid;gap:10px}
+.slotIn{display:flex;gap:10px;align-items:center}
+.slotIn .tag{width:52px;height:52px;border-radius:12px;background:#f7f3f4;display:grid;place-items:center;font-weight:700;color:var(--mut);flex:none}
+.slotIn .ig{flex:1}
+.slotIn input{text-align:center}
+.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin:4px 0 20px}
+@media(max-width:560px){
+ .wrap{padding:12px}.card{padding:16px}
+ .hd{grid-template-columns:1fr}
+ .art{position:absolute;right:6px;top:6px;width:120px;height:100px;opacity:.9}
+ .art .dog{font-size:62px;right:26px}.art .cat{font-size:40px;top:44px}.art .bowl{font-size:32px;top:62px;left:4px}.art .hrt{font-size:18px;left:10px;top:14px}
+ .brand{padding-right:96px}.brand h2{font-size:21px}.logo{width:50px;height:50px}
+ .deco{font-size:34px}
+ .actions{grid-template-columns:1fr 1fr}
+ .grid2{gap:10px}
+}
+@media(max-width:380px){.tiles{grid-template-columns:1fr}.brand h2{font-size:19px}}
 </style></head><body><div class='wrap'>
 
 <div class='card'>
-  <div class='headerRow'>
-    <h2 style="margin:0">Comedero Automatico</h2>
-    <div class='badge' id='now'>--:--:--</div>
-    <div class='badge'>UTC-3</div>
-    <div class='badge'>UI v2.4.1</div>
+  <div class='hd'>
+    <div>
+      <div class='brand'>
+        <div class='logo'><svg class='i f' viewBox='0 0 24 24'><ellipse cx='12' cy='16.5' rx='5' ry='4'/><circle cx='5.5' cy='10.5' r='2.3'/><circle cx='9.5' cy='6' r='2.3'/><circle cx='14.5' cy='6' r='2.3'/><circle cx='18.5' cy='10.5' r='2.3'/></svg></div>
+        <div><h2>NutriPet</h2><div class='sub'>Controlá la alimentación de tus mascotas</div></div>
+      </div>
+      <div class='badges'>
+        <div class='badge'><svg class='i' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg><span id='now'>--:--:--</span></div>
+        <div class='badge'><svg class='i' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/></svg>UTC-3</div>
+        <div class='badge'><svg class='i' viewBox='0 0 24 24'><path d='M12 3 3 7.5 12 12l9-4.5z'/><path d='M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5'/></svg>UI v2.4.1</div>
+      </div>
+    </div>
+    <div class='art' aria-hidden='true'><span class='hrt'>💗</span><span class='dog'>🐶</span><span class='cat'>🐱</span><span class='bowl'>🥣</span></div>
   </div>
-  <div class='row' style="margin-top:8px">
-    <div><button class='primary' onclick='refresh(true)'>Refrescar estado</button></div>
-    <div class='switch'>
-      <label><input type='checkbox' id='autoChk'> Auto-refresh (30 s)</label>
+  <div class='ctl'>
+    <button class='btn primary' onclick='refresh(true)'><svg class='i' viewBox='0 0 24 24'><path d='M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4'/></svg>Refrescar estado</button>
+    <label class='switch'><input type='checkbox' id='autoChk'> Auto-refresh (30 s)</label>
+  </div>
+</div>
+
+<div class='card'>
+  <div class='ttl'>
+    <div class='ico'><svg class='i f' viewBox='0 0 24 24'><rect x='4' y='11' width='4' height='9' rx='1.5'/><rect x='10' y='5' width='4' height='15' rx='1.5'/><rect x='16' y='8' width='4' height='12' rx='1.5'/></svg></div>
+    <h3>Estado actual</h3>
+    <div class='ok'>En funcionamiento</div>
+  </div>
+  <div class='tiles'>
+    <div class='tile t1'><div class='em'>🥣</div><div><div class='lb'>Alimento</div><b id='sumFood'>-</b></div></div>
+    <div class='tile t2'><div class='em'>🐾</div><div><div class='lb'>Tipo</div><b id='sumType'>-</b></div></div>
+    <div class='tile t3'><div class='em'>⚖️</div><div><div class='lb'>Peso</div><b><span id='sumW'>-</span> kg</b></div></div>
+    <div class='tile t4'><div class='em'>📅</div><div><div class='lb'>Edad</div><b id='sumAge'>-</b></div></div>
+    <div class='tile t5'><div class='em'>🍽️</div><div><div class='lb'>Porciones/día</div><b id='sumN'>-</b></div></div>
+    <div class='tile t6'><div class='em'>🥄</div><div><div class='lb'>Recomendación</div><b><span id='sumGd'>-</span> g/día</b></div></div>
+    <div class='tile t7'><div class='em'>⏰</div><div><div class='lb'>Por porción</div><b><span id='sumGp'>-</span> g</b></div></div>
+    <div class='tile t8'><div class='em'>🕗</div><div><div class='lb'>Horarios</div><b id='sumRac' class='rac'>-</b></div></div>
+  </div>
+</div>
+
+<form id='f' onsubmit='save();return false;'>
+
+<div class='card'>
+  <div class='sec'>
+    <div class='num'>0</div>
+    <div class='txt'><h3>Tipo de alimento</h3><div class='sub'>Seleccioná el alimento que va a dispensar el comedero.</div></div>
+    <div class='deco' aria-hidden='true'>🥣</div>
+  </div>
+  <div class='row'>
+    <div>
+      <label>Alimento</label>
+      <select id='ft'>
+        <option value='0'>Sieger Criadores</option>
+        <option value='1'>Sieger Cachorros (mordida pequeña)</option>
+      </select>
     </div>
   </div>
 </div>
 
 <div class='card'>
+  <div class='sec'>
+    <div class='num'>1</div>
+    <div class='txt'><h3>Perfil</h3><div class='sub'>Configurá las características de tu mascota.</div></div>
+    <div class='deco' aria-hidden='true'>🐶</div>
+  </div>
+  <div class='row' id='typeRow'>
+    <div>
+      <label>Tipo de perro (solo Criadores)</label>
+      <select id='dt'>
+        <option value='0'>Cachorro</option>
+        <option value='1'>Adulto med/grand</option>
+        <option value='2'>Adulto chico</option>
+      </select>
+    </div>
+    <div id='actCol'>
+      <label>Actividad (adultos)</label>
+      <select id='act'>
+        <option value='0'>Moderada</option>
+        <option value='1'>Intensiva</option>
+      </select>
+    </div>
+  </div>
   <div class='row'>
-    <div class='badge'>Alimento: <b id='sumFood'>-</b></div>
-    <div class='badge'>Tipo: <b id='sumType'>-</b></div>
-    <div class='badge'>Peso: <b id='sumW'>-</b> kg</div>
-    <div class='badge'>Edad: <b id='sumAge'>-</b></div>
-    <div class='badge'>Porciones/dia: <b id='sumN'>-</b></div>
-  </div>
-  <div class='row'>
-    <div class='badge'>Recomendacion: <b id='sumGd'>-</b> g/dia</div>
-    <div class='badge'>Por porcion: <b id='sumGp'>-</b> g</div>
-    <div class='badge'>Sugerido: <b id='sumSug'>-</b></div>
-  </div>
-  <div class='small' id='sumRac'>Raciones: -</div>
-</div>
-
-<form class='card' id='f' onsubmit='save();return false;'>
-
-<h3 style="margin-top:0">0) Tipo de alimento</h3>
-<div class='row'>
-  <div>
-    <label>Alimento</label>
-    <select id='ft'>
-      <option value='0'>Sieger Criadores</option>
-      <option value='1'>Sieger Cachorros (mordida pequeña)</option>
-    </select>
-  </div>
-</div>
-
-<h3>1) Perfil</h3>
-<div class='row' id='typeRow'>
-  <div>
-    <label>Tipo de perro (solo Criadores)</label>
-    <select id='dt'>
-      <option value='0'>Cachorro</option>
-      <option value='1'>Adulto med/grand</option>
-      <option value='2'>Adulto chico</option>
-    </select>
-  </div>
-  <div id='actCol'>
-    <label>Actividad (adultos)</label>
-    <select id='act'>
-      <option value='0'>Moderada</option>
-      <option value='1'>Intensiva</option>
-    </select>
-  </div>
-</div>
-
-<div class='row'>
-  <div>
-    <label>Peso (kg)</label>
-    <input type='number' step='0.1' min='0' max='200' id='w'/>
-  </div>
-  <div id='ageCol'>
-    <label>Edad (meses)</label>
-    <select id='pa'></select>
-  </div>
-</div>
-
-<h3>2) Plan de racion</h3>
-<div class='grid2'>
-  <div><label>g/dia</label><input id='gd' readonly></div>
-  <div><label>g/porcion</label><input id='gp' readonly></div>
-</div>
-
-<h3>3) Programacion</h3>
-<div class='gridH'>
-  <div class='slot'>
-    <div class='hrTitle'>R1</div>
-    <div class='hhmm'>
-      <input type='number' min='0' max='23' id='f1h' placeholder='HH'>
-      <input type='number' min='0' max='59' id='f1m' placeholder='MM'>
+    <div>
+      <label>Peso (kg)</label>
+      <div class='ig center'><input type='number' step='0.1' min='0' max='200' id='w'/><span>kg</span></div>
     </div>
-  </div>
-  <div class='slot r2'>
-    <div class='hrTitle'>R2</div>
-    <div class='hhmm'>
-      <input type='number' min='0' max='23' id='f2h' placeholder='HH'>
-      <input type='number' min='0' max='59' id='f2m' placeholder='MM'>
-    </div>
-  </div>
-  <div class='slot r3'>
-    <div class='hrTitle'>R3</div>
-    <div class='hhmm'>
-      <input type='number' min='0' max='23' id='f3h' placeholder='HH'>
-      <input type='number' min='0' max='59' id='f3m' placeholder='MM'>
-    </div>
-  </div>
-  <div class='slot r4'>
-    <div class='hrTitle'>R4</div>
-    <div class='hhmm'>
-      <input type='number' min='0' max='23' id='f4h' placeholder='HH'>
-      <input type='number' min='0' max='59' id='f4m' placeholder='MM'>
+    <div id='ageCol'>
+      <label>Edad (meses)</label>
+      <select id='pa'></select>
     </div>
   </div>
 </div>
 
-<div class='row' style="margin-top:8px">
-  <div><button type='submit' class='primary'>Guardar</button></div>
-  <div><button type='button' onclick='feed()'>Dar ahora</button></div>
+<div class='card'>
+  <div class='sec'>
+    <div class='num'>2</div>
+    <div class='txt'><h3>Plan de racion</h3><div class='sub'>Cantidad de alimento por día y por porción (se calcula sola).</div></div>
+    <div class='deco' aria-hidden='true'>🍖</div>
+  </div>
+  <div class='grid2'>
+    <div><label>g/día</label><div class='ig'><input id='gd' readonly><span>g</span></div></div>
+    <div><label>g/porción</label><div class='ig'><input id='gp' readonly><span>g</span></div></div>
+  </div>
+</div>
+
+<div class='card'>
+  <div class='sec'>
+    <div class='num'>3</div>
+    <div class='txt'><h3>Programación</h3><div class='sub'>Configurá los horarios de cada ración.</div></div>
+    <div class='deco' aria-hidden='true'><svg class='i' viewBox='0 0 24 24'><rect x='3' y='5' width='18' height='16' rx='3'/><path d='M3 10h18M8 3v4M16 3v4'/><circle cx='12' cy='16.5' r='1.6' class='f' fill='currentColor' stroke='none'/><circle cx='9.3' cy='13.6' r='.9' fill='currentColor' stroke='none'/><circle cx='12' cy='12.8' r='.9' fill='currentColor' stroke='none'/><circle cx='14.7' cy='13.6' r='.9' fill='currentColor' stroke='none'/></svg></div>
+  </div>
+  <div class='slots'>
+    <div class='slot'><div class='slotIn'><div class='tag'>R1</div>
+      <div class='ig'><input type='number' min='0' max='23' id='f1h' placeholder='HH'><span>h</span></div>
+      <div class='ig'><input type='number' min='0' max='59' id='f1m' placeholder='MM'><span>min</span></div></div></div>
+    <div class='slot r2'><div class='slotIn'><div class='tag'>R2</div>
+      <div class='ig'><input type='number' min='0' max='23' id='f2h' placeholder='HH'><span>h</span></div>
+      <div class='ig'><input type='number' min='0' max='59' id='f2m' placeholder='MM'><span>min</span></div></div></div>
+    <div class='slot r3'><div class='slotIn'><div class='tag'>R3</div>
+      <div class='ig'><input type='number' min='0' max='23' id='f3h' placeholder='HH'><span>h</span></div>
+      <div class='ig'><input type='number' min='0' max='59' id='f3m' placeholder='MM'><span>min</span></div></div></div>
+    <div class='slot r4'><div class='slotIn'><div class='tag'>R4</div>
+      <div class='ig'><input type='number' min='0' max='23' id='f4h' placeholder='HH'><span>h</span></div>
+      <div class='ig'><input type='number' min='0' max='59' id='f4m' placeholder='MM'><span>min</span></div></div></div>
+  </div>
+</div>
+
+<div class='actions'>
+  <button type='submit' class='btn primary'><svg class='i' viewBox='0 0 24 24'><path d='M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'/><path d='M7 3v5h8V3M7 21v-7h10v7'/></svg>Guardar</button>
+  <button type='button' class='btn ghost' onclick='feed()'><svg class='i f' viewBox='0 0 24 24'><path d='M7 4.5v15l12.5-7.5z'/></svg>Dar ahora</button>
 </div>
 </form>
 
@@ -433,14 +520,15 @@ async function calcLive(){
   else typeTxt='Cachorro';
   setText('sumType',typeTxt);
   setText('sumW',document.getElementById('w').value);
-  const pa=document.getElementById('pa'); setText('sumAge',pa.options.length?pa.options[pa.selectedIndex].text:'-');
+  const pa=document.getElementById('pa');
+  const isPup=(ft===1)||(+document.getElementById('dt').value===0); /* la edad solo aplica a cachorros */
+  setText('sumAge',(isPup&&pa.options.length)?pa.options[pa.selectedIndex].text:'-');
   setText('sumN',portionsCount());
   setText('sumGd',j.gd); setText('sumGp',j.gp);
-  setText('sumSug',j.ang+' deg, '+(j.deci/10).toFixed(1)+' s');
   const times=[[f1h.value,f1m.value],[f2h.value,f2m.value],[f3h.value,f3m.value],[f4h.value,f4m.value]];
   let n=portionsCount(), txt=[];
   for(let i=0;i<n;i++) txt.push('R'+(i+1)+': '+fmt2(+times[i][0])+':'+fmt2(+times[i][1])+' - '+j.gp+' g');
-  setText('sumRac',txt.join(' / '));
+  setText('sumRac',txt.join('\n'));
 }
 
 function bindLive(){
@@ -470,11 +558,11 @@ refresh(true); bindLive(); startAuto();
 </script>
 
 </div></body></html>)HTML";
-  return s;
+  return html;
 }
 
 /* ============== HTTP ============== */
-void handleRoot(){ server.send(200,"text/html",htmlPage()); }
+void handleRoot(){ server.send_P(200,"text/html",indexHtml()); }
 void handleStatus(){
   time_t t=time(nullptr); struct tm* ti=localtime(&t);
   char nowb[12]; if(ti) sprintf(nowb,"%02d:%02d:%02d",ti->tm_hour,ti->tm_min,ti->tm_sec); else strcpy(nowb,"--:--:--");

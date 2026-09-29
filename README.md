@@ -36,3 +36,19 @@ ThingSpeak (visualización de datos en la nube)
 ## Prototipo
 
 ![Prototipo](assets/foto1.jpg)
+
+## Interfaz web: antes y ahora
+
+### Antes (2024)
+
+<p>
+  <img src="assets/web-2024-1.png" alt="Interfaz 2024 - estado" width="49%">
+  <img src="assets/web-2024-2.png" alt="Interfaz 2024 - configuración" width="49%">
+</p>
+
+### Ahora (2026) — NutriPet
+
+<p>
+  <img src="assets/web-2026-1.png" alt="Interfaz 2026 - estado" width="49%">
+  <img src="assets/web-2026-2.png" alt="Interfaz 2026 - configuración" width="49%">
+</p>
