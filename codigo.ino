@@ -4,10 +4,11 @@
 #include <Servo.h>
 #include <time.h>
 #include <ESP8266HTTPClient.h>
+#include "secrets.h"
 
 /* ================= WIFI ================= */
-const char* ssid     = "SM de Antonella";
-const char* password = "44572878";
+const char* ssid     = WIFI_SSID;
+const char* password = WIFI_PASSWORD;
 
 /* ================= SERVO ================ */
 Servo servo;
@@ -68,8 +69,7 @@ static const float RATE_180 = 120.0f;
 
 
 /* ======= THINGSPEAK (mínimo – Cachorros) ======= */
-/* Channel: usá tu WRITE API KEY aquí */
-const char* TS_WRITE_KEY = "6HS9PP4ZVDQGQB1W";   // <-- reemplazar
+/* La WRITE API KEY (TS_WRITE_KEY) se define en secrets.h */
 const char* TS_URL       = "http://api.thingspeak.com/update";
 
 /* Respetamos 15 s entre updates por límites de ThingSpeak */

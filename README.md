@@ -25,6 +25,11 @@ Comunicación HTTP
 Sincronización horaria NTP  
 ThingSpeak (visualización de datos en la nube)
 
+## Instalación
+
+1. Copiá `secrets.example.h` como `secrets.h` y completá tus datos de WiFi y ThingSpeak.
+2. Abrí `codigo.ino` en Arduino IDE y cargalo en el ESP8266.
+
 ## Funcionalidades
 
 - Cálculo automático de raciones
